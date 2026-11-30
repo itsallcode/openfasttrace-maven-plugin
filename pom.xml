@@ -66,10 +66,10 @@
         <dependencies>
             <dependency>
                 <!-- Upgrade Maven Core's ASM dependency to fix CVE-2026-110260, CVE-2026-110261, and CVE-2026-110263. -->
+                <!-- Leave the scope unset: provided would also exclude ASM from the plugin runtime, breaking Asciidoctor. -->
                 <groupId>org.ow2.asm</groupId>
                 <artifactId>asm</artifactId>
                 <version>9.11.1</version>
-                <scope>provided</scope>
             </dependency>
             <dependency>
                 <!-- Upgrade transitive dependency of maven-core to fix CVE-2026-102554 and CVE-2026-118042 -->
