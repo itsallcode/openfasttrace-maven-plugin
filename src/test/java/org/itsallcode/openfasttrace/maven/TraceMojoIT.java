@@ -76,7 +76,7 @@ class TraceMojoIT
                 .mavenVersion(mavenVersion, mavenSha256(mavenVersion))
                 .build();
         mvnITEnv.installPlugin(CURRENT_PLUGIN_JAR.toFile(), CURRENT_PLUGIN_POM.toFile());
-        LOG.info(() -> "Running integration test " + testInfo.getDisplayName() + " with Maven " + mavenVersion);
+        LOG.info(() -> "Running integration test '" + testInfo.getDisplayName() + "' with Maven " + mavenVersion);
     }
 
     private static String mavenSha256(final String version)
@@ -90,11 +90,35 @@ class TraceMojoIT
         };
     }
 
+    private Verifier getVerifier(final Path projectDirectory)
+    {
+        final Verifier verifier = mvnITEnv.getVerifier(projectDirectory);
+        addMaven4RawStreams(verifier);
+        return verifier;
+    }
+
+    private void setCliOptions(final Verifier verifier, final List<String> options)
+    {
+        verifier.setCliOptions(options);
+        addMaven4RawStreams(verifier);
+    }
+
+    private void addMaven4RawStreams(final Verifier verifier)
+    {
+        if (mavenVersion.startsWith("4."))
+        {
+            // Without --raw-streams, Maven 4 can log "Unable to close context"
+            // when the verifier closes the CLI context: LoggingOutputStream
+            // tries to flush a null output stream.
+            verifier.addCliOption("--raw-streams");
+        }
+    }
+
     @Test
     void testTracingWithMultipleLanguages() throws Exception
     {
-        final Verifier verifier = mvnITEnv.getVerifier(PROJECT_WITH_MULTIPLE_LANGUAGES);
-        verifier.setCliOptions(List.of("-pl ."));
+        final Verifier verifier = getVerifier(PROJECT_WITH_MULTIPLE_LANGUAGES);
+        setCliOptions(verifier, List.of("-pl ."));
         verifier.executeGoals(List.of("generate-sources", "generate-test-sources", OFT_GOAL));
         verifier.verifyErrorFreeLog();
         assertThat(fileContent(PROJECT_WITH_MULTIPLE_LANGUAGES.resolve("target/tracing-report.txt")),
@@ -104,8 +128,8 @@ class TraceMojoIT
     @Test
     void testTracingWithSubModule() throws Exception
     {
-        final Verifier verifier = mvnITEnv.getVerifier(PROJECT_WITH_SUB_MODULE);
-        verifier.setCliOptions(List.of("-pl ."));
+        final Verifier verifier = getVerifier(PROJECT_WITH_SUB_MODULE);
+        setCliOptions(verifier, List.of("-pl ."));
         verifier.executeGoal(OFT_GOAL);
         verifier.verifyErrorFreeLog();
         assertThat(fileContent(PROJECT_WITH_SUB_MODULE.resolve("target/tracing-report.txt")),
@@ -115,8 +139,8 @@ class TraceMojoIT
     @Test
     void testTracingWithNestedSubModule() throws Exception
     {
-        final Verifier verifier = mvnITEnv.getVerifier(PROJECT_WITH_NESTED_SUB_MODULE);
-        verifier.setCliOptions(List.of("-pl .")); // only check root project
+        final Verifier verifier = getVerifier(PROJECT_WITH_NESTED_SUB_MODULE);
+        setCliOptions(verifier, List.of("-pl .")); // only check root project
         verifier.executeGoal(OFT_GOAL);
         verifier.verifyErrorFreeLog();
         assertThat(fileContent(PROJECT_WITH_NESTED_SUB_MODULE.resolve("target/tracing-report.txt")),
@@ -126,8 +150,8 @@ class TraceMojoIT
     @Test
     void testTracingParallel() throws Exception
     {
-        final Verifier verifier = mvnITEnv.getVerifier(PROJECT_WITH_NESTED_SUB_MODULE);
-        verifier.setCliOptions(List.of("-pl .", "-T 2"));
+        final Verifier verifier = getVerifier(PROJECT_WITH_NESTED_SUB_MODULE);
+        setCliOptions(verifier, List.of("-pl .", "-T 2"));
         verifier.executeGoal(OFT_GOAL);
         verifier.verifyErrorFreeLog();
         assertThat(fileContent(PROJECT_WITH_NESTED_SUB_MODULE.resolve("target/tracing-report.txt")),
@@ -186,7 +210,7 @@ class TraceMojoIT
     @Test
     void testTracingSkipped() throws Exception
     {
-        final Verifier verifier = mvnITEnv.getVerifier(TRACING_DEFECTS);
+        final Verifier verifier = getVerifier(TRACING_DEFECTS);
         verifier.addCliOption("-Dopenfasttrace.skip=true");
         verifier.executeGoal(OFT_GOAL);
         verifier.verifyErrorFreeLog();
@@ -204,7 +228,8 @@ class TraceMojoIT
         final VerificationException exception = assertThrows(VerificationException.class,
                 () -> runTracingMojo(TRACING_DEFECTS_FAIL_BUILD));
         assertAll(() -> assertThat(exception.getMessage(), containsString("Tracing found 1 defects out of 2 items")),
-                () -> assertThat(fileContent(TRACING_DEFECTS_FAIL_BUILD.resolve("target/tracing-report.txt")),
+                () -> assertThat(exception.getMessage(), not(containsString("Unable to close context"))),
+                        () -> assertThat(fileContent(TRACING_DEFECTS_FAIL_BUILD.resolve("target/tracing-report.txt")),
                         containsString("not ok - 2 total, 1 direct, 0 transitive defects")));
     }
 
@@ -221,7 +246,7 @@ class TraceMojoIT
     @Test
     void testHtmlReportWithExpandedDetails() throws Exception
     {
-        final Verifier verifier = mvnITEnv.getVerifier(HTML_REPORT_PROJECT);
+        final Verifier verifier = getVerifier(HTML_REPORT_PROJECT);
         verifier.addCliOption("-Dopenfasttrace.detailsSectionDisplay=EXPAND");
         verifier.executeGoal(OFT_GOAL);
         verifier.verifyErrorFreeLog();
@@ -233,7 +258,7 @@ class TraceMojoIT
     @Test
     void testTracingSelectedArtifactTypes() throws Exception
     {
-        final Verifier verifier = mvnITEnv.getVerifier(PARTIAL_ARTIFACT_COVERAGE_PROJECT);
+        final Verifier verifier = getVerifier(PARTIAL_ARTIFACT_COVERAGE_PROJECT);
         verifier.addCliOption("-Dopenfasttrace.artifactTypes=one,two");
         verifier.executeGoal(OFT_GOAL);
         verifier.verifyErrorFreeLog();
@@ -249,7 +274,7 @@ class TraceMojoIT
             "_; 3" })
     void testTracingSelectedTags(final String tags, final int expectedItemCount) throws Exception
     {
-        final Verifier verifier = mvnITEnv.getVerifier(PROJECT_WITH_TAGS);
+        final Verifier verifier = getVerifier(PROJECT_WITH_TAGS);
         verifier.addCliOption("-Dopenfasttrace.failBuild=false");
         if (tags != null)
         {
@@ -275,7 +300,7 @@ class TraceMojoIT
     { "NULL; 2", "APPROVED; 2", "PROPOSED; 1", "APPROVED,PROPOSED; 3", "DRAFT; 0" })
     void testTracingSelectedStatuses(final String statuses, final int expectedItemCount) throws Exception
     {
-        final Verifier verifier = mvnITEnv.getVerifier(PROJECT_WITH_STATUSES);
+        final Verifier verifier = getVerifier(PROJECT_WITH_STATUSES);
         verifier.addCliOption("-Dopenfasttrace.failBuild=false");
         if (statuses != null)
         {
@@ -299,7 +324,7 @@ class TraceMojoIT
     private void runTracingMojo(final Path projectDir) throws Exception
     {
         LOG.info("Running tracing in " + projectDir + "...");
-        final Verifier verifier = mvnITEnv.getVerifier(projectDir);
+        final Verifier verifier = getVerifier(projectDir);
         verifier.executeGoal(OFT_GOAL);
         verifier.verifyErrorFreeLog();
     }
