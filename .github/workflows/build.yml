@@ -35,14 +35,6 @@ jobs:
         java-version: ${{ matrix.java }}
         cache: 'maven'
 
-    # Cache the Maven distributions used by integration tests.
-    - name: Cache test Maven distributions
-      uses: actions/cache@v6
-      with:
-        path: ~/.m2/wrapper/dists
-        key: ${{ runner.os }}-maven-wrapper-dists-3.9.16-3.10.2-4.0.0-rc-7
-        restore-keys: ${{ runner.os }}-maven-wrapper-dists-
-
     - name: Cache SonarQube packages
       uses: actions/cache@v6
       with:
