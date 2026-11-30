@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.nio.file.*;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -93,25 +94,21 @@ class TraceMojoIT
     private Verifier getVerifier(final Path projectDirectory)
     {
         final Verifier verifier = mvnITEnv.getVerifier(projectDirectory);
-        addMaven4RawStreams(verifier);
+        setCliOptions(verifier, List.of());
         return verifier;
     }
 
     private void setCliOptions(final Verifier verifier, final List<String> options)
     {
-        verifier.setCliOptions(options);
-        addMaven4RawStreams(verifier);
-    }
-
-    private void addMaven4RawStreams(final Verifier verifier)
-    {
+        final List<String> cliOptions = new ArrayList<>(options);
         if (mavenVersion.startsWith("4."))
         {
             // Without --raw-streams, Maven 4 can log "Unable to close context"
             // when the verifier closes the CLI context: LoggingOutputStream
             // tries to flush a null output stream.
-            verifier.addCliOption("--raw-streams");
+            cliOptions.add("--raw-streams");
         }
+        verifier.setCliOptions(cliOptions);
     }
 
     @Test
@@ -129,7 +126,7 @@ class TraceMojoIT
     void testTracingWithSubModule() throws Exception
     {
         final Verifier verifier = getVerifier(PROJECT_WITH_SUB_MODULE);
-        setCliOptions(verifier, List.of("-pl ."));
+        setCliOptions(verifier, List.of("--non-recursive"));
         verifier.executeGoal(OFT_GOAL);
         verifier.verifyErrorFreeLog();
         assertThat(fileContent(PROJECT_WITH_SUB_MODULE.resolve("target/tracing-report.txt")),
@@ -140,7 +137,7 @@ class TraceMojoIT
     void testTracingWithNestedSubModule() throws Exception
     {
         final Verifier verifier = getVerifier(PROJECT_WITH_NESTED_SUB_MODULE);
-        setCliOptions(verifier, List.of("-pl .")); // only check root project
+        setCliOptions(verifier, List.of("--non-recursive")); // only check root project
         verifier.executeGoal(OFT_GOAL);
         verifier.verifyErrorFreeLog();
         assertThat(fileContent(PROJECT_WITH_NESTED_SUB_MODULE.resolve("target/tracing-report.txt")),
@@ -151,7 +148,7 @@ class TraceMojoIT
     void testTracingParallel() throws Exception
     {
         final Verifier verifier = getVerifier(PROJECT_WITH_NESTED_SUB_MODULE);
-        setCliOptions(verifier, List.of("-pl .", "-T 2"));
+        setCliOptions(verifier, List.of("--non-recursive", "-T 2"));
         verifier.executeGoal(OFT_GOAL);
         verifier.verifyErrorFreeLog();
         assertThat(fileContent(PROJECT_WITH_NESTED_SUB_MODULE.resolve("target/tracing-report.txt")),
