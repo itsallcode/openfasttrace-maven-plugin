@@ -605,7 +605,7 @@
                 <!-- Bundle the SPDX SBOM with the Maven artifact -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.8.0</version>
+                <version>3.9.0</version>
                 <executions>
                     <execution>
                         <id>attach-spdx-sbom</id>

@@ -73,7 +73,7 @@ You can use OpenFastTrace plugins to import and export requirements in additiona
 <plugin>
     <groupId>org.itsallcode</groupId>
     <artifactId>openfasttrace-maven-plugin</artifactId>
-    <version>3.0.0</version>
+    <version>3.1.0</version>
     <configuration>
         <failBuild>true</failBuild>
     </configuration>
@@ -114,7 +114,7 @@ The following snipped adds source directory `src/main/rust` and test source dire
 <plugin>
     <groupId>org.codehaus.mojo</groupId>
     <artifactId>build-helper-maven-plugin</artifactId>
-    <version>3.6.1</version>
+    <version>3.9.0</version>
     <executions>
         <execution>
             <id>add-source</id>
