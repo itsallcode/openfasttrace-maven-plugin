@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.2.0] - 2026-11-30
 
-- [PR #](https://github.com/itsallcode/): Upgrade from OpenFastTrace 4.11.0 to [4.12.1](https://github.com/itsallcode/openfasttrace/releases/tag/4.12.1)
+- [PR #98](https://github.com/itsallcode/openfasttrace-maven-plugin/pull/98): Upgrade from OpenFastTrace 4.11.0 to [4.12.1](https://github.com/itsallcode/openfasttrace/releases/tag/4.12.1)
   - Add an overview verbosity mode to the plain-text report
   - Fix Markdown and Gherkin import edge cases
 
