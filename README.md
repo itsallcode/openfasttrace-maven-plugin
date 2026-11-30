@@ -73,7 +73,7 @@ You can use OpenFastTrace plugins to import and export requirements in additiona
 <plugin>
     <groupId>org.itsallcode</groupId>
     <artifactId>openfasttrace-maven-plugin</artifactId>
-    <version>3.0.0</version>
+    <version>3.1.0</version>
     <configuration>
         <failBuild>true</failBuild>
     </configuration>
@@ -114,7 +114,7 @@ The following snipped adds source directory `src/main/rust` and test source dire
 <plugin>
     <groupId>org.codehaus.mojo</groupId>
     <artifactId>build-helper-maven-plugin</artifactId>
-    <version>3.6.1</version>
+    <version>3.9.0</version>
     <executions>
         <execution>
             <id>add-source</id>
@@ -245,7 +245,7 @@ To skip execution of the plugin, add command line option `-Dopenfasttrace.skip=t
 If you want to build OFT:
 
 ```sh
-apt-get install openjdk-17-jdk maven
+apt-get install openjdk-17-jdk curl unzip
 ```
 
 ### Configure Maven Toolchain
@@ -280,8 +280,12 @@ This project uses Maven Toolchains to configure the correct JDK version (see the
 ### Essential Build Steps
 
 * `git clone https://github.com/itsallcode/openfasttrace-maven-plugin.git`
-* Run `mvn test` to run unit tests.
-* Run `mvn integration-test` to run integration tests.
+* Run `./mvnw test` to run unit tests.
+* Run `./mvnw verify` to run integration tests and check their results.
+
+The Maven Wrapper downloads Maven 3.10.2 on first use. On Windows, use `mvnw.cmd` instead of `./mvnw`.
+
+The integration tests run with Maven 3.9.11, 3.9.16, 3.10.2, and 4.0.0-rc-7. The Maven 4 release candidate is included to catch compatibility issues before Maven 4 reaches general availability. Tests download these Maven distributions independently of the Maven version used to launch the build.
 
 ### Using Eclipse
 
@@ -291,7 +295,7 @@ Import as a Maven project using *"File" &rarr; "Import..." &rarr; "Maven" &rarr;
 
 ```sh
 sonar_token="[token]"
-mvn clean org.jacoco:jacoco-maven-plugin:prepare-agent package sonar:sonar \
+./mvnw clean org.jacoco:jacoco-maven-plugin:prepare-agent package sonar:sonar \
     -Dsonar.login=$sonar_token
 ```
 
@@ -302,13 +306,13 @@ See analysis results at https://sonarcloud.io/dashboard?id=org.itsallcode%3Aopen
 Display dependencies and plugins with newer versions:
 
 ```sh
-mvn --update-snapshots versions:display-dependency-updates versions:display-plugin-updates
+./mvnw --update-snapshots versions:display-dependency-updates versions:display-plugin-updates
 ```
 
 Automatically upgrade dependencies:
 
 ```sh
-mvn --update-snapshots versions:use-latest-releases versions:update-properties
+./mvnw --update-snapshots versions:use-latest-releases versions:update-properties
 ```
 
 ### Creating a Release on Maven Central and GitHub

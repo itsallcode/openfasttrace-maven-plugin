@@ -10,3 +10,4 @@
 /src/test/resources/**/log.txt
 /.idea/
 /pom.xml.versionsBackup
+/.serena/

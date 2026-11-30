@@ -43,25 +43,25 @@ jobs:
         restore-keys: ${{ runner.os }}-java-${{ matrix.java }}-sonar
 
     - name: Build with Maven
-      run: mvn --errors --batch-mode clean org.jacoco:jacoco-maven-plugin:prepare-agent install -DossindexSkip=true -Djava.version=${{ matrix.java }}
+      run: ./mvnw --errors --batch-mode clean org.jacoco:jacoco-maven-plugin:prepare-agent install -DossindexSkip=true -Djava.version=${{ matrix.java }}
 
     - name: Build example projects
       run: |
         cd src/test/resources/empty-project/
-        mvn --batch-mode verify
+        "$GITHUB_WORKSPACE/mvnw" --batch-mode verify
         cd ../simple-project/
-        mvn --batch-mode verify
+        "$GITHUB_WORKSPACE/mvnw" --batch-mode verify
         cd ../html-report/
-        mvn --batch-mode verify
+        "$GITHUB_WORKSPACE/mvnw" --batch-mode verify
         cd ../project-with-tracing-defects
-        mvn --batch-mode verify
+        "$GITHUB_WORKSPACE/mvnw" --batch-mode verify
         cd ../project-with-tracing-defects-fail-build/
-        mvn --batch-mode verify || true
+        "$GITHUB_WORKSPACE/mvnw" --batch-mode verify || true
 
     - name: Sonar analysis
       if: ${{ env.DEFAULT_JAVA == matrix.java && env.SONAR_TOKEN != null }}
       run: |
-        mvn --errors --batch-mode \
+        ./mvnw --errors --batch-mode \
           -Dsonar.token=$SONAR_TOKEN \
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
       env:
@@ -70,7 +70,7 @@ jobs:
 
     - name: Verify reproducible build
       run: |
-        mvn --batch-mode clean verify artifact:compare -DskipTests \
+        ./mvnw --batch-mode clean verify artifact:compare -DskipTests \
             -DossindexSkip=true \
             -Djava.version=${{ matrix.java }}
 
@@ -102,7 +102,7 @@ jobs:
     - name: Ossindex
       if: ${{ env.OSSINDEX_USERNAME != null && env.OSSINDEX_TOKEN != null }}
       run: |
-        mvn --errors --batch-mode test-compile -Djava.version=17 \
+        ./mvnw --errors --batch-mode test-compile -Djava.version=17 \
             org.sonatype.ossindex.maven:ossindex-maven-plugin:audit \
             org.sonatype.ossindex.maven:ossindex-maven-plugin:audit-aggregate
       env:
