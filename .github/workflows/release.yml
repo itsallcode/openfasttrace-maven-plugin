@@ -50,8 +50,7 @@ jobs:
           gpg-private-key: ${{ secrets.OSSRH_GPG_SECRET_KEY }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
 
-      # setup-java only caches Maven wrapper distributions when wrapper properties are present;
-      # these test distributions use the wrapper cache directory without a Maven Wrapper in this project.
+      # Cache the Maven distributions used by integration tests.
       - name: Cache test Maven distributions
         uses: actions/cache@v6
         with:
@@ -60,7 +59,7 @@ jobs:
           restore-keys: ${{ runner.os }}-maven-wrapper-dists-
 
       - name: Build
-        run: mvn --batch-mode -DossindexSkip=true clean install
+        run: ./mvnw --batch-mode -DossindexSkip=true clean install
 
       - name: List secret GPG keys
         run: gpg --list-secret-keys
@@ -68,7 +67,7 @@ jobs:
       - name: Publish to Maven Central Repository
         if: ${{ !inputs.skip-deploy-maven-central }}
         run: |
-          mvn --batch-mode deploy -Pcentral-publishing -DossindexSkip=true -DskipTests \
+          ./mvnw --batch-mode deploy -Pcentral-publishing -DossindexSkip=true -DskipTests \
               -DcentralPublishingSkipPublishing=false \
               -DcentralPublishingAutoPublish=${AUTO_PUBLISH} \
               -DcentralPublishingDeploymentName="Deploy OFT Maven Plugin via release.yml"

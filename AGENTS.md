@@ -13,12 +13,12 @@ All commands should be run from the repository root.
 
 | Task                     | Command                                   |
 |:-------------------------|:------------------------------------------|
-| **Verify (All tests)**   | `mvn verify`                              |
-| **Build (full)**         | `mvn clean package -DskipTests`           |
-| **Run Unit Tests**       | `mvn test`                                |
-| **Run Single Test**      | `mvn test -Dtest=ClassName`               |
-| **Run Integration Test** | `mvn failsafe:integration-test`           |
-| **Check Dependencies**   | `mvn versions:display-dependency-updates` |
+| **Verify (All tests)**   | `./mvnw verify`                              |
+| **Build (full)**         | `./mvnw clean package -DskipTests`           |
+| **Run Unit Tests**       | `./mvnw test`                                |
+| **Run Single Test**      | `./mvnw test -Dtest=ClassName`               |
+| **Run Integration Test** | `./mvnw failsafe:integration-test`           |
+| **Check Dependencies**   | `./mvnw versions:display-dependency-updates` |
 
 ### Agent Role & Persona
 
@@ -33,7 +33,7 @@ You are an expert Java developer specializing in requirement tracing and Maven p
 - **Never**:
   - Never remove failing tests unless specifically instructed to do so. Fix the code instead.
   - Never modify files in `.idea/` or other IDE-specific metadata folders.
-  - Never bypass `mvn verify` checks (e.g., by skipping static analysis or tests) during final validation.
+  - Never bypass `./mvnw verify` checks (e.g., by skipping static analysis or tests) during final validation.
 
 ### Code Examples
 
@@ -69,7 +69,7 @@ public class TraceMojo extends AbstractMojo {
 
 1. **Create Branch** (see [Boundaries](#boundaries))
 2. **Implement**: Tag all new code with coverage markers.
-3. **Verify**: `mvn -T 1C verify`.
+3. **Verify**: `./mvnw -T 1C verify`.
 4. **Review**: All changes require human review per `CONTRIBUTING.md`.
 
 ### Agent Skills & Critical Files
