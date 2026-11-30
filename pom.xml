@@ -15,7 +15,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>17</java.version>
-        <oft.version>4.12.0</oft.version>
+        <oft.version>4.12.1</oft.version>
         <!-- Maven version available in Fedora 45 -->
         <maven.core.version>3.9.11</maven.core.version>
         <!-- Below is not a typo. It's the version of the "Maven Plugin-Plugin". -->
