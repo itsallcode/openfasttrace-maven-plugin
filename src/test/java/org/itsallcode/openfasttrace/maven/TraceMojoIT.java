@@ -16,7 +16,6 @@ import java.util.stream.Stream;
 
 import org.apache.maven.it.VerificationException;
 import org.apache.maven.it.Verifier;
-import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -160,7 +159,7 @@ class TraceMojoIT
         final String fileContent = fileContent(file);
         for (final String line : lines)
         {
-            MatcherAssert.assertThat(fileContent, containsString(line));
+            assertThat(fileContent, containsString(line));
         }
     }
 
