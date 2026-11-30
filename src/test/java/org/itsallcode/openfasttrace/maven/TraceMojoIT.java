@@ -68,8 +68,7 @@ class TraceMojoIT
     static Stream<String> mavenVersions()
     {
         return Stream.of(
-                // Fedora 45's default Maven version.
-                "3.9.11",
+                "3.9.11", // Fedora 45's default Maven version.
                 "3.9.16",
                 "3.10.2",
                 "4.0.0-rc-7");
