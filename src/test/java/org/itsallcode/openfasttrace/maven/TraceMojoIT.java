@@ -11,16 +11,21 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.List;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 
 import org.apache.maven.it.VerificationException;
 import org.apache.maven.it.Verifier;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.exasol.mavenpluginintegrationtesting.MavenIntegrationTestEnvironment;
 
+@ParameterizedClass
+@MethodSource("mavenVersions")
 class TraceMojoIT
 {
     private static final Logger LOG = Logger.getLogger(TraceMojoIT.class.getName());
@@ -48,19 +53,41 @@ class TraceMojoIT
     public static final Path PARTIAL_ARTIFACT_COVERAGE_PROJECT = BASE_TEST_DIR
             .resolve("project-with-partial-artifact-coverage");
     private static final Path PROJECT_WITH_STATUSES = BASE_TEST_DIR.resolve("project-with-statuses");
-    private static MavenIntegrationTestEnvironment mvnITEnv;
+    private static final String MAVEN_3_9_16_SHA256 = "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce";
+    private static final String MAVEN_3_10_2_SHA256 = "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df";
+    private static final String MAVEN_4_0_0_RC_7_SHA256 = "6ef648cbd5d06c4669fb43256b2fd03954019d97ab4f42fdfaa0a2d46ede9f2e";
+    private final String mavenVersion;
+    private MavenIntegrationTestEnvironment mvnITEnv;
 
-    @BeforeAll
-    static void beforeAll()
+    TraceMojoIT(final String mavenVersion)
     {
-        mvnITEnv = new MavenIntegrationTestEnvironment();
-        mvnITEnv.installPlugin(CURRENT_PLUGIN_JAR.toFile(), CURRENT_PLUGIN_POM.toFile());
+        this.mavenVersion = mavenVersion;
+    }
+
+    static Stream<String> mavenVersions()
+    {
+        return Stream.of("3.9.16", "3.10.2", "4.0.0-rc-7");
     }
 
     @BeforeEach
-    void logTestName(final TestInfo testInfo)
+    void setUpMavenEnvironment(final TestInfo testInfo)
     {
-        LOG.info(() -> "Running test " + testInfo.getDisplayName() + "...");
+        mvnITEnv = MavenIntegrationTestEnvironment.builder()
+                .mavenVersion(mavenVersion, mavenSha256(mavenVersion))
+                .build();
+        mvnITEnv.installPlugin(CURRENT_PLUGIN_JAR.toFile(), CURRENT_PLUGIN_POM.toFile());
+        LOG.info(() -> "Running integration test " + testInfo.getDisplayName() + " with Maven " + mavenVersion);
+    }
+
+    private static String mavenSha256(final String version)
+    {
+        return switch (version)
+        {
+            case "3.9.16" -> MAVEN_3_9_16_SHA256;
+            case "3.10.2" -> MAVEN_3_10_2_SHA256;
+            case "4.0.0-rc-7" -> MAVEN_4_0_0_RC_7_SHA256;
+            default -> throw new IllegalArgumentException("No SHA-256 configured for Maven " + version);
+        };
     }
 
     @Test
@@ -269,7 +296,7 @@ class TraceMojoIT
                 containsString(expectedResult));
     }
 
-    private static void runTracingMojo(final Path projectDir) throws Exception
+    private void runTracingMojo(final Path projectDir) throws Exception
     {
         LOG.info("Running tracing in " + projectDir + "...");
         final Verifier verifier = mvnITEnv.getVerifier(projectDir);

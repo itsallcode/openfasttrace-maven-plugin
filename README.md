@@ -281,7 +281,9 @@ This project uses Maven Toolchains to configure the correct JDK version (see the
 
 * `git clone https://github.com/itsallcode/openfasttrace-maven-plugin.git`
 * Run `mvn test` to run unit tests.
-* Run `mvn integration-test` to run integration tests.
+* Run `mvn verify` to run integration tests and check their results.
+
+The integration tests run with Maven 3.9.16, 3.10.2, and 4.0.0-rc-7. The Maven 4 release candidate is included to catch compatibility issues before Maven 4 reaches general availability. Tests download these Maven distributions to `~/.m2/maven-distributions` and do not depend on the Maven version used to launch the build.
 
 ### Using Eclipse
 

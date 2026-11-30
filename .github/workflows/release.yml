@@ -50,6 +50,15 @@ jobs:
           gpg-private-key: ${{ secrets.OSSRH_GPG_SECRET_KEY }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
 
+      # setup-java only caches Maven wrapper distributions when wrapper properties are present;
+      # these test distributions use the wrapper cache directory without a Maven Wrapper in this project.
+      - name: Cache test Maven distributions
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper/dists
+          key: ${{ runner.os }}-maven-wrapper-dists-3.9.16-3.10.2-4.0.0-rc-7
+          restore-keys: ${{ runner.os }}-maven-wrapper-dists-
+
       - name: Build
         run: mvn --batch-mode -DossindexSkip=true clean install
 

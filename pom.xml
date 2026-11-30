@@ -15,12 +15,12 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>17</java.version>
-        <oft.version>4.10.0</oft.version>
-        <!-- Maven version available in Debian 13 -->
-        <maven.core.version>3.9.9</maven.core.version>
+        <oft.version>4.12.0</oft.version>
+        <!-- Maven version available in Fedora 45 -->
+        <maven.core.version>3.9.11</maven.core.version>
         <!-- Below is not a typo. It's the version of the "Maven Plugin-Plugin". -->
-        <maven.plugin.plugin.version>3.15.2</maven.plugin.plugin.version>
-        <jacoco.version>0.8.15</jacoco.version>
+        <maven.plugin.plugin.version>3.16.0</maven.plugin.plugin.version>
+        <jacoco.version>0.8.16</jacoco.version>
         <sonar.organization>itsallcode</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <project.build.outputTimestamp>${git.commit.time}</project.build.outputTimestamp>
@@ -62,6 +62,25 @@
         <maven>${maven.core.version}</maven>
     </prerequisites>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <!-- Upgrade transitive dependency of maven-core to fix CVE-2026-102554 and CVE-2026-118042 -->
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>33.8.0-jre</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <!-- Upgrade transitive dependency of mocktio to fix CVE-2026-116486 -->
+                <groupId>org.objenesis</groupId>
+                <artifactId>objenesis</artifactId>
+                <version>3.6</version>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>org.itsallcode.openfasttrace</groupId>
@@ -77,9 +96,8 @@
         <dependency>
             <groupId>org.codehaus.plexus</groupId>
             <artifactId>plexus-utils</artifactId>
-            <!-- Build fails with version > 4.0.0 -->
-            <!-- Fix CVE-2025-67030 -->
-            <version>4.0.3</version>
+            <!-- Keep 3.6.2: plexus-utils 4.x removed Xpp3Dom, which MavenProject and Mockito need in tests. -->
+            <version>3.6.2</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -128,7 +146,7 @@
         <dependency>
             <groupId>com.exasol</groupId>
             <artifactId>maven-plugin-integration-testing</artifactId>
-            <version>1.1.5</version>
+            <version>2.0.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -140,7 +158,7 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-junit-jupiter</artifactId>
-            <version>5.23.0</version>
+            <version>5.25.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -171,7 +189,7 @@
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
-                        <version>0.11.0</version>
+                        <version>0.12.0</version>
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>
@@ -249,7 +267,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
-                <version>3.6.3</version>
+                <version>3.7.0</version>
                 <executions>
                     <execution>
                         <id>enforce-maven</id>
@@ -437,7 +455,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.0</version>
+                <version>3.6.1</version>
                 <configuration>
                     <systemPropertyVariables>
                         <java.util.logging.config.file>src/test/resources/logging.properties</java.util.logging.config.file>
@@ -447,7 +465,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
-                <version>3.6.0</version>
+                <version>3.6.1</version>
                 <configuration>
                     <systemPropertyVariables>
                         <test.coverage>true</test.coverage>
@@ -466,7 +484,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>versions-maven-plugin</artifactId>
-                <version>2.22.0</version>
+                <version>2.25.3</version>
                 <configuration>
                     <excludes>
                         <!-- Pin Maven version to 3.x -->
@@ -493,11 +511,6 @@
                 <configuration>
                     <authId>ossindex</authId>
                     <skip>${ossindexSkip}</skip>
-                    <excludeVulnerabilityIds>
-                        <!-- com.google.guava:guava:jar:25.1-android has scope provided -->
-                        <exclude>CVE-2023-2976</exclude>
-                        <exclude>CVE-2020-8908</exclude>
-                    </excludeVulnerabilityIds>
                 </configuration>
             </plugin>
             <plugin>
@@ -585,7 +598,7 @@
                 <!-- Bundle the SPDX SBOM with the Maven artifact -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.6.2</version>
+                <version>3.8.0</version>
                 <executions>
                     <execution>
                         <id>attach-spdx-sbom</id>
