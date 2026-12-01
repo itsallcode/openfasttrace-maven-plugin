@@ -73,7 +73,7 @@ You can use OpenFastTrace plugins to import and export requirements in additiona
 <plugin>
     <groupId>org.itsallcode</groupId>
     <artifactId>openfasttrace-maven-plugin</artifactId>
-    <version>3.1.0</version>
+    <version>3.2.0</version>
     <configuration>
         <failBuild>true</failBuild>
     </configuration>
